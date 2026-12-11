@@ -1,11 +1,15 @@
-name = "areum-api"
+name = "recycle-api"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
-[vars]
-# 앱을 올린 주소만 허용하려면 쉼표로 적어 주세요. 예: "https://areum.example.com"
-ALLOWED_ORIGINS = "*"
+# 서버가 항상 일본(도쿄) 근처 데이터센터에서 돌게 고정합니다.
+# 한국에서 접속하면 가끔 홍콩을 거치는데, 홍콩에서는 Gemini API를 쓸 수 없어요.
+[placement]
+region = "gcp:asia-northeast1"
 
-# API 키는 여기에 적지 않습니다. 아래 명령으로 secret에 등록하세요.
-#   npx wrangler secret put GEMINI_API_KEY
-#   npx wrangler secret put DATA_GO_KR_KEY
+[vars]
+# 앱을 올린 주소만 허용 (쉼표로 여러 개 가능)
+ALLOWED_ORIGINS = "https://kyj131.github.io"
+
+# API 키는 여기에 적지 않습니다. Cloudflare 대시보드 Settings → Variables and Secrets에 Secret으로 등록하세요.
+#   GEMINI_API_KEY, DATA_GO_KR_KEY
