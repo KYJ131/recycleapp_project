@@ -986,7 +986,7 @@ function holidayToday(){
 }
 
 /* ---------- 서버 함수 연결 (키는 서버에만) ---------- */
-const API_BASE = "";   // 배포할 때 서버 함수 주소를 넣으세요. 예: "https://areum-api.이름.workers.dev"
+const API_BASE = "https://recycle-api.diansus.workers.dev";   // 배포할 때 서버 함수 주소를 넣으세요. 예: "https://areum-api.이름.workers.dev"
 function apiBase(){ return String(store.get("areum_api_base", "") || API_BASE).trim().replace(/\/+$/, ""); }
 async function api(path, init = {}, ms = 20000){
   const base = apiBase(); if(!base) throw new Error("서버 미연결");
@@ -1553,7 +1553,11 @@ async function classifyPhoto(img, run){
   box.innerHTML = '<div class="ai-card"><b>🤖 AI가 품목을 확인하는 중…</b><small>보통 몇 초 걸려요. 기다리지 않고 이름을 직접 입력해도 돼요.</small></div>';
   $("#pxStatus").textContent = "AI 판별 결과를 기다리는 중이에요.";
   try{
-    const res = await api("/classify", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({image:photoToJpeg(img), mediaType:"image/jpeg"})}, 30000);
+    const body = JSON.stringify({image:photoToJpeg(img), mediaType:"image/jpeg"});
+    const ask = () => api("/classify", {method:"POST", headers:{"content-type":"application/json"}, body}, 30000);
+    let res;
+    try{ res = await ask(); }
+    catch(err){ if(err.name === "AbortError") throw err; res = await ask(); }   // 서버 위치가 바뀌는 동안 한 번씩 실패할 수 있어 한 번 더 시도
     if(run !== photoRun || !$("#aiBox")) return;
     if(!res.item || !CATS[res.cat]) throw new Error("판별 결과가 비어 있어요");
     aiPending = res;
