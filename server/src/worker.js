@@ -42,6 +42,25 @@ async function classify(req, env) {
   return askGemini(env, env.GEMINI_MODEL || DEFAULT_MODEL, image, mediaType);
 }
 
+// 답에서 JSON 값을 모두 꺼냄: 코드 블록, 앞뒤 설명, 객체 여러 개가 이어진 경우도 읽음
+function jsonValues(text) {
+  const t = String(text || "").replace(/```(?:json)?/gi, "");
+  try { return [JSON.parse(t)]; } catch {}
+  const out = [];
+  let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { if (depth > 0) inStr = true; continue; }
+    if (c === "{" || c === "[") { if (depth === 0) start = i; depth++; }
+    else if ((c === "}" || c === "]") && depth > 0) {
+      depth--;
+      if (depth === 0) { try { out.push(JSON.parse(t.slice(start, i + 1))); } catch {} }
+    }
+  }
+  return out;
+}
+
 async function askGemini(env, model, image, mediaType) {
   const prompt =
     "사진 속에서 버려야 할 물건을 모두 찾아 한국 분리배출 기준으로 각각 판별해 줘. 재질이 달라 따로 버려야 하는 물건은 각각 따로 적고, 최대 6개까지. JSON 한 개만 답해.\n" +
@@ -62,7 +81,16 @@ async function askGemini(env, model, image, mediaType) {
       ...(config ? { generationConfig: config } : {}),
     }),
   });
-  let r = await call({ responseMimeType: "application/json", maxOutputTokens: 1600 });
+  const schema = {
+    type: "OBJECT",
+    properties: { items: { type: "ARRAY", items: { type: "OBJECT", properties: {
+      item: { type: "STRING" }, cat: { type: "STRING", enum: CATS }, confidence: { type: "NUMBER" },
+      ask: { type: "ARRAY", items: { type: "STRING" } }, box_2d: { type: "ARRAY", items: { type: "INTEGER" } },
+    }, required: ["item", "cat", "confidence"] } } },
+    required: ["items"],
+  };
+  let r = await call({ responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 2048 });
+  if (r.status === 400) r = await call({ responseMimeType: "application/json", maxOutputTokens: 2048 });
   if (r.status === 400) r = await call(null);   // 설정을 받지 않는 모델이면 기본 형식으로 한 번 더
   if (!r.ok) {
     let detail = "";
@@ -71,10 +99,9 @@ async function askGemini(env, model, image, mediaType) {
   }
   const data = await r.json();
   const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) throw httpError(502, "판별 결과를 읽지 못했어요");
-  const o = JSON.parse(m[0]);
-  const list = (Array.isArray(o.items) ? o.items : [o]).slice(0, 6).map(x => {
+  const found = jsonValues(text).flatMap(v => Array.isArray(v) ? v : Array.isArray(v?.items) ? v.items : [v]);
+  if (!found.length) throw httpError(502, "판별 결과를 읽지 못했어요");
+  const list = found.filter(x => x && typeof x === "object").slice(0, 6).map(x => {
     const b = Array.isArray(x.box_2d) && x.box_2d.length === 4 ? x.box_2d.map(v => Math.max(0, Math.min(1000, Number(v) || 0))) : null;
     return {
       item: String(x.item || "").slice(0, 30),
