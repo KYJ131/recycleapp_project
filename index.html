@@ -1419,7 +1419,7 @@ $("#profileView").addEventListener("change",ev=>{
    toast(ev.target.checked?"사진 학습 동의 설정을 저장했어요":"사진 학습 동의를 해제했어요");
  }
 });
-function openResult(e, gain){
+function openResult(e, gain, view = false){   // view: 기록을 다시 보는 중 → 기록·경험치 표시 안 함
   const binCat = BIN_OF[e.cat] || e.cat, C = CATS[binCat] || CATS[e.cat];
   const currentRegion = currentRegionLabel(), reg = regionInfo(), base = regionRuleFor(e.cat, reg);
   const savedBuilding = store.get("areum_building_enabled",false) ? store.get("areum_building",null) : null;
@@ -1441,7 +1441,7 @@ function openResult(e, gain){
       </div>
     </div>
     <div class="say"><span class="spr">${binSVG(C)}</span><p id="sayTxt"></p></div>
-    <div class="reward"><span>${gain === 10 ? "♻ 재활용 성공!" : "✓ 올바른 배출!"}</span><b>+${gain} EXP</b></div>
+    ${view ? "" : `<div class="reward"><span>${gain === 10 ? "♻ 재활용 성공!" : "✓ 올바른 배출!"}</span><b>+${gain} EXP</b></div>`}
 
     <h4>▶ 이렇게 버려요</h4>
     <ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
@@ -1467,8 +1467,11 @@ function openResult(e, gain){
     <div class="result-actions"><button class="chipbtn" type="button" data-close>닫기</button><button class="ok" type="button" data-action="confirm-disposal" data-disposal-item="${esc(e.item)}" data-disposal-cat="${esc(e.cat)}">배출했어요</button></div>`);
   typeInto($("#sayTxt"), line, 30);
   if(typeOf(e.cat) === "bulky") loadBulkyFees(reg, e.query || "");
-  store.set("areum_hist", [{item:e.item, cat:e.cat, t:Date.now(), photo:e.photoRows ? encodePhoto(e.photoRows) : undefined}, ...store.get("areum_hist", [])].slice(0, 30));
-  renderHistoryPreview();
+  if(!view){
+    const old = store.get("areum_hist", []).filter(h => !(h.item === e.item && Date.now() - h.t < 60000));   // 1분 안에 같은 품목이면 하나로
+    store.set("areum_hist", [{item:e.item, cat:e.cat, t:Date.now(), photo:e.photoRows ? encodePhoto(e.photoRows) : undefined}, ...old].slice(0, 30));
+    renderHistoryPreview();
+  }
 }
 $("#sheet").addEventListener("click", ev => {
   if(ev.target.closest("[data-close]")) return closeSheet();
@@ -1994,9 +1997,9 @@ document.addEventListener("click", ev => {
   const category = ev.target.closest("[data-category]");
   if(category){ openCategoryGuide(category.dataset.category); return; }
   const mrow = ev.target.closest("[data-multi]");
-  if(mrow && multiDone){ const e = multiDone[+mrow.dataset.multi]; if(e) openResult(e, 0); return; }
+  if(mrow && multiDone){ const e = multiDone[+mrow.dataset.multi]; if(e) openResult(e, 0, true); return; }
   const row = ev.target.closest("[data-item]");
-  if(row){ const e = findKB(row.dataset.item), pr = decodePhoto(row.dataset.photo); if(e) openResult(pr ? {...e, photoRows:pr} : e, 0); else toast("품목 안내를 찾지 못했어요"); return; }
+  if(row){ const e = findKB(row.dataset.item), pr = decodePhoto(row.dataset.photo); if(e) openResult(pr ? {...e, photoRows:pr} : e, 0, true); else toast("품목 안내를 찾지 못했어요"); return; }
   const action = ev.target.closest("[data-action]")?.dataset.action;
   if(!action) return;
   if(action === "start-app"){if(!store.get("areum_region","")){toast("배출 안내 지역을 먼저 선택해 주세요");return;}store.set("areum_started", true);setTab("scan");}
@@ -2020,8 +2023,8 @@ document.addEventListener("click", ev => {
     box.classList.toggle("expanded", on); document.body.classList.toggle("map-open", on);
     $("#cityExpand").textContent = on ? "✕" : "⤢"; $("#cityExpand").setAttribute("aria-label", on ? "지도 작게 보기" : "지도 크게 보기");
   }
-  if(action === "city-zoom-in") window.CityMap?.zoom(1.3);
-  if(action === "city-zoom-out") window.CityMap?.zoom(1 / 1.3);
+  if(action === "city-zoom-in") window.CityMap?.zoom(1.7);
+  if(action === "city-zoom-out") window.CityMap?.zoom(1 / 1.7);
   if(action === "town-real"){ townPreview = null; const d = $("#townDemo"); if(d) d.value = 0; renderTown(); }
   if(action === "history") openHistory();
   if(action === "disposal-history") openDisposalHistory();
@@ -2398,7 +2401,7 @@ function init(){
   const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(R + 4, R - 8, 22, 64, 1), 30), new THREE.LineBasicMaterial({color:OLC}));
   rim.position.y = -11.05; S.scene.add(rim);
   S.controls = new OrbitControls(S.camera, canvas);
-  Object.assign(S.controls, {enableDamping:true, dampingFactor:.08, enablePan:false, minZoom:.7, maxZoom:4.5, minPolarAngle:.45, maxPolarAngle:1.22, autoRotate:true, autoRotateSpeed:.7});
+  Object.assign(S.controls, {enableDamping:true, dampingFactor:.08, enablePan:false, minZoom:.6, maxZoom:9, zoomSpeed:2.6, minPolarAngle:.45, maxPolarAngle:1.22, autoRotate:true, autoRotateSpeed:.7});
   S.controls.target.set(0, 8, 0);
   let idle = 0;
   S.controls.addEventListener("start", () => { S.controls.autoRotate = false; clearTimeout(idle); document.getElementById("cityTip")?.classList.add("off"); });
