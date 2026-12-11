@@ -50,20 +50,23 @@ async function askGemini(env, model, image, mediaType) {
     "cat 뜻: vinyl 비닐류, pet 무색 투명 페트병, plastic 플라스틱류, paper 종이류, carton 종이팩, can 캔·유리병, " +
     "general 종량제(일반쓰레기), styro 스티로폼, food 음식물, special 전용수거함(건전지·형광등·의약품 등), bulky 대형폐기물.\n" +
     "오염 여부처럼 사진으로 확정할 수 없으면 confidence를 낮추고 ask에 질문을 넣어.";
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  const call = (config) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": env.GEMINI_API_KEY, "content-type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [
+      contents: [{ role: "user", parts: [
         { inline_data: { mime_type: mediaType, data: image } },
         { text: prompt },
       ] }],
-      generationConfig: { responseMimeType: "application/json", maxOutputTokens: 400 },
+      ...(config ? { generationConfig: config } : {}),
     }),
   });
+  let r = await call({ responseMimeType: "application/json", maxOutputTokens: 1024 });
+  if (r.status === 400) r = await call(null);   // 설정을 받지 않는 모델이면 기본 형식으로 한 번 더
   if (!r.ok) {
-    const detail = await r.text().catch(() => "");
-    throw httpError(502, `Gemini API 오류 ${r.status}${/API_KEY|PERMISSION|key/i.test(detail) ? " (키를 확인해 주세요)" : ""}`);
+    let detail = "";
+    try { const e = await r.json(); detail = e?.error?.message || e?.error?.status || ""; } catch {}
+    throw httpError(502, `Gemini API 오류 ${r.status}${detail ? ": " + String(detail).slice(0, 200) : ""}`);
   }
   const data = await r.json();
   const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
@@ -89,7 +92,14 @@ async function bulkyFees(url, env) {
     const q = new URLSearchParams({ serviceKey: env.DATA_GO_KR_KEY, pageNo: page, numOfRows: 1000, type: "json", ctpvNm: sido, sggNm: sgg });
     const r = await fetch(`https://api.data.go.kr/openapi/tn_pubr_public_lar_was_fee_api?${q}`);
     if (!r.ok) throw httpError(502, `공공데이터포털 오류 ${r.status}`);
-    const body = (await r.json())?.response?.body;
+    const raw = await r.text();
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { throw httpError(502, "공공데이터포털 응답을 읽지 못했어요: " + publicDataError(raw)); }
+    // 응답 모양이 { response: { header, body } } 또는 { header, body } 둘 다 올 수 있어 모두 받음
+    const root = parsed?.response ?? parsed ?? {}, header = root.header || {}, body = root.body;
+    const code = header.resultCode ?? root.resultCode ?? parsed?.resultCode, msg = header.resultMsg ?? root.resultMsg ?? parsed?.resultMsg;
+    if (url.searchParams.get("debug") === "1") return { sido, sgg, debug: { httpStatus: r.status, topKeys: Object.keys(parsed || {}), resultCode: code, resultMsg: msg, totalCount: body?.totalCount, bodyKeys: Object.keys(body || {}), firstItem: toArray(body?.items?.item ?? body?.items)[0] || null, raw: raw.slice(0, 400).replace(/serviceKey=[^&\s"]+/gi, "serviceKey=***") } };
+    if (code && code !== "00" && code !== "0") throw httpError(502, `공공데이터포털 오류 ${code} ${msg || ""}`.trim());
     const items = toArray(body?.items?.item ?? body?.items);
     rows.push(...items.map(i => ({ name: i.larWasNm, kind: i.larWasSeNm, spec: i.larWasSpcfct, paid: i.paidFreeYn, fee: Number(i.fee) || 0, date: i.crtrYmd })));
     if (rows.length >= Number(body?.totalCount || 0) || items.length < 1000) break;
@@ -128,10 +138,17 @@ async function cached(req, ctx, seconds, make, cors) {
   const cache = caches.default, key = new Request(req.url, { method: "GET" });
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { ...Object.fromEntries(hit.headers), ...cors } });
-  const res = json(await make(), cors);
-  res.headers.set("Cache-Control", `public, max-age=${seconds}`);
+  const out = await make(), res = json(out, cors);
+  const empty = out && Array.isArray(out.rows) && !out.rows.length;
+  res.headers.set("Cache-Control", new URL(req.url).searchParams.has("debug") || empty ? "no-store" : `public, max-age=${seconds}`);
+  if (empty || new URL(req.url).searchParams.has("debug")) return res;
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
+}
+/* 공공데이터포털은 오류를 XML로 돌려줄 때가 있어 코드만 뽑아 보여 줌 (키는 포함되지 않음) */
+function publicDataError(text) {
+  const m = text.match(/<returnAuthMsg>([^<]+)<\/returnAuthMsg>|<resultMsg>([^<]+)<\/resultMsg>|<errMsg>([^<]+)<\/errMsg>/);
+  return m ? (m[1] || m[2] || m[3]) : text.slice(0, 120).replace(/serviceKey=[^&\s"]+/gi, "serviceKey=***");
 }
 function toArray(x) { return Array.isArray(x) ? x : x ? [x] : []; }
 function httpError(status, message) { const e = new Error(message); e.status = status; return e; }
