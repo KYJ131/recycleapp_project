@@ -519,6 +519,37 @@
   .fees th{color:var(--sub);font-weight:400}
   .fees td:last-child,.fees th:last-child{text-align:right;white-space:nowrap}
 
+  /* ---------- 우리 동네 카드 v2 ---------- */
+  .hood-xp{margin:12px 0 0}
+  .hood-month{display:flex;align-items:center;gap:8px;margin:8px 2px 0;font:10px var(--f-ui);color:var(--sub)}
+  .hood-month b{color:var(--green-d);font-size:12px}
+  .hood-month #townGoal{flex:1;text-align:right}
+  .hood-month button{width:auto!important;padding:3px 6px;background:#fff;font:10px var(--f-ui);box-shadow:0 -1px 0 var(--ol),0 1px 0 var(--ol),-1px 0 0 var(--ol),1px 0 0 var(--ol)}
+  .city-tools{position:absolute;z-index:2;right:8px;bottom:8px;display:grid;gap:6px}
+  .view-card .city-btn,.city-btn{width:30px!important;height:30px;display:grid;place-items:center;padding:0;background:#fff;font:700 15px/1 var(--f-ui);text-align:center;box-shadow:0 -2px 0 var(--ol),0 2px 0 var(--ol),-2px 0 0 var(--ol),2px 0 0 var(--ol)}
+  .city-btn:active{transform:translateY(2px)}
+  .city-credit{position:absolute;z-index:1;left:8px;bottom:30px;font:8px var(--f-ui);color:var(--sub);background:rgba(255,255,255,.75);padding:1px 4px;pointer-events:none}
+  .city3d.expanded{position:fixed;z-index:45;inset:0;width:min(100%,420px);height:100dvh;margin:0 auto;box-shadow:0 0 0 3px var(--ol)}
+  .city3d.expanded .city-tools{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .city3d.expanded .city-place{top:calc(10px + env(safe-area-inset-top))}
+  .city3d.expanded .city-compass{top:calc(10px + env(safe-area-inset-top))}
+  body.map-open nav{display:none}
+  .city3d.fallback .city-tools button:not(#cityExpand){display:none}
+  .src-list{display:grid;gap:4px 0;margin-top:6px}
+  .src-list dt{margin-top:8px;font:700 11px var(--f-ui)}
+  .src-list dd{font-size:11px;line-height:1.55;color:var(--sub)}
+  .src-list a{color:var(--green-d)}
+  .src-list .city-legend{margin:6px 0 0;justify-content:flex-start}
+
+  /* ---------- 여러 물건 판별 ---------- */
+  .multi-list{display:grid;gap:6px;margin-top:10px}
+  .multi-row{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#fff;box-shadow:0 -1px 0 var(--ol),0 1px 0 var(--ol),-1px 0 0 var(--ol),1px 0 0 var(--ol)}
+  .multi-n{flex:none;width:18px;height:18px;display:grid;place-items:center;color:#fff;font:700 10px var(--f-ui)}
+  .multi-spr{width:34px;height:34px;flex:none}
+  .multi-txt{flex:1;min-width:0}
+  .multi-txt b{font-size:12px}
+  .multi-bin{width:22px;height:25px;flex:none}
+
   @keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
   @keyframes drift{from{left:-60px}to{left:110%}}
@@ -592,44 +623,36 @@
     <div class="view-head"><h1>우리 동네</h1><p>선택한 지역의 배출 일정과 확인 가능한 정보를 모았어요.</p></div>
     <section class="view-card pbox neighborhood-now hood-card" aria-labelledby="neighborhoodNowTitle">
       <div class="neighborhood-title"><span class="mini-label">내 지역 · 우리 골목</span><button type="button" data-action="region">지역 선택</button></div>
-      <div class="hood-name"><h2 id="neighborhoodNowTitle" data-neighborhood-region>서울특별시 관악구</h2><span class="town-lv" id="townLv">1단계</span></div>
+      <div class="hood-name"><h2 id="neighborhoodNowTitle" data-neighborhood-region>서울특별시 관악구</h2></div>
       <div class="city3d" id="city3d">
         <canvas id="cityCanvas" role="img" aria-label="우리 동네 3D 도트 지도"></canvas>
         <div class="town-fallback" id="townScene" role="img" aria-label="우리 골목"></div>
         <span class="city-place" id="cityPlace">📍 구청 일대</span>
         <span class="city-compass" id="cityCompass" aria-hidden="true"><i>N</i></span>
+        <div class="city-tools" aria-label="지도 조작">
+          <button type="button" class="city-btn" data-action="city-expand" id="cityExpand" aria-label="지도 크게 보기" title="크게 보기">⤢</button>
+          <button type="button" class="city-btn" data-action="city-zoom-in" aria-label="지도 확대" title="확대">+</button>
+          <button type="button" class="city-btn" data-action="city-zoom-out" aria-label="지도 축소" title="축소">−</button>
+        </div>
         <span class="city-tip" id="cityTip">↻ 드래그 회전 · 휠·두 손가락 확대</span>
+        <span class="city-credit">© OpenStreetMap</span>
         <div class="city-status" id="cityStatus">지도를 준비하고 있어요…</div>
       </div>
+      <div class="xp pbox hood-xp" aria-label="우리 골목 성장">
+        <span class="lv" id="townLv">Lv.1</span><span class="lv-name" id="townName">회색 동네</span>
+        <div class="bar"><i id="townFill"></i></div><span class="xp-num" id="townNext">0/1</span>
+      </div>
+      <div class="hood-month"><span>이번 달 배출 <b id="monthCount">0</b>건</span><span id="townGoal"></span><button type="button" data-action="disposal-history">기록 ›</button></div>
       <div class="say town-say"><span class="spr" id="townEarth" aria-hidden="true"></span><p id="townLine"></p></div>
-      <div class="town-next"><div class="bar"><i id="townFill"></i></div><span id="townNext"></span></div>
-      <p class="muted hood-note">‘배출했어요’를 누를 때마다 길 위 쓰레기가 사라지고, 공원에 나무가 자라고, 하늘이 맑아져요.</p>
       <div class="guide-time hood-time"><span aria-hidden="true">◷</span><div><b data-neighborhood-signal>배출 시간을 확인하고 있어요</b><small data-neighborhood-sub></small></div></div>
       <p class="basis" data-neighborhood-schedule>일~금 18:00~24:00 · 토요일 배출 금지</p>
-      <p class="basis" id="neighborhoodBasis">기준: 관악구 생활쓰레기 배출정보 및 분리배출 안내 · 확인일 2026-11-11</p>
-      <div class="map-legend city-legend"><span><i style="background:#e6d6b8"></i>아파트</span><span><i style="background:#f2c6a0"></i>주택</span><span><i style="background:#bfe6ff"></i>상업·업무</span><span><i style="background:#ffd25e"></i>학교</span><span><i style="background:#c7a6f0"></i>공공</span><span><i style="background:#5ec46e"></i>공원·녹지</span></div>
-      <p class="basis" style="margin-top:0">지도 데이터 © OpenStreetMap 기여자(ODbL) · 시·군·구청 주변 반경 300m · 층수 정보가 없는 건물은 높이를 추정했어요.</p>
       <details class="town-demo"><summary>시연용 · 단계 미리보기</summary><input type="range" id="townDemo" min="0" max="7" step="1" value="0" aria-label="골목 단계 미리보기"><button class="chipbtn" type="button" data-action="town-real">내 기록으로 돌아가기</button></details>
-    </section>
-    <section class="view-card pbox" aria-labelledby="neighborhoodRulesTitle">
-      <h2 id="neighborhoodRulesTitle">배출 전 빠른 확인</h2>
-      <div class="neighborhood-rule-list">
-        <div><span>♻</span><p><b>재활용품</b><small>내용물을 비우고, 이물질을 헹군 뒤 재질별로 분리해요.</small></p></div>
-        <div><span>🧴</span><p><b>투명 페트병</b><small>라벨을 떼고 눌러서 전용 수거함에 넣어요.</small></p></div>
-        <div><span>📍</span><p><b>건물별 배출장소</b><small>건물에 등록한 규칙이 있으면 판별 결과에서 함께 확인할 수 있어요.</small></p></div>
-      </div>
-      <button class="chipbtn" type="button" data-action="building">우리 건물 규칙 등록</button>
     </section>
     <section class="view-card pbox" aria-labelledby="collectionTitle">
       <h2 id="collectionTitle">주변 수거 장소</h2>
       <div class="notice">현재 시제품에는 지자체 수거함 위치 데이터와 지도 연결이 없습니다. 실제 장소를 확인한 것처럼 표시하지 않으며, 공식 위치 데이터가 연결되면 주소·운영 정보·출처를 함께 보여줄 예정입니다.</div>
     </section>
-    <section class="view-card pbox" aria-labelledby="monthlyTitle">
-      <div class="history-heading"><h2 id="monthlyTitle">이번 달 배출 기록</h2><button type="button" data-action="disposal-history">전체 보기 ›</button></div>
-      <p class="muted">직접 ‘배출했어요’를 누른 기록만 집계해요.</p><div id="monthlySummary"></div>
-      <p class="basis">무게·절감액 환산 데이터는 아직 연결되지 않아 개수만 표시합니다.</p>
-    </section>
-  </main>
+      </main>
 
   <main id="miniGameView" class="mini-game-view" hidden aria-label="분리배출 미니게임"></main>
 
@@ -655,8 +678,8 @@
     <div class="view-head"><h1>내 정보</h1></div>
     <section class="view-card pbox"><h2>계정 프로필</h2><div class="profile-identity"><span class="avatar-guest" aria-hidden="true">G</span><span><b>게스트 사용자</b><small>로그인 없이 이용 중</small></span></div><p class="muted">계정 연동은 아직 제공하지 않습니다.</p></section>
     <section class="view-card pbox"><span class="mini-label">개인 설정</span><h2>우리 건물 규칙</h2><div id="buildingSummary" class="muted">등록된 건물 정보가 없습니다. 관악구 기준으로 안내합니다.</div><div class="setting-row"><span>판별 결과에 건물 규칙 적용</span><input type="checkbox" id="buildingRuleToggle" aria-label="판별 결과에 건물 규칙 적용" disabled></div><button class="chipbtn" type="button" data-action="building" id="buildingRegister">건물 등록</button></section>
-    <section class="view-card pbox" aria-labelledby="apiTitle"><span class="mini-label">서버 연결</span><h2 id="apiTitle">AI·공공데이터 서버</h2><p class="muted">서버 함수 주소를 넣으면 AI 사진 판별, 대형폐기물 수수료, 공휴일 안내가 켜져요. API 키는 서버에만 있고 이 앱에는 들어가지 않아요.</p><div class="api-field"><input id="apiBaseInput" type="url" placeholder="https://areum-api.이름.workers.dev" autocomplete="off" aria-label="서버 함수 주소"><button class="chipbtn" type="button" data-action="api-save">저장·확인</button></div><p class="api-state" id="apiState" aria-live="polite">연결 안 됨</p></section>
     <section class="view-card pbox"><span class="mini-label">확장 기능 · 시연</span><h2>배출 알림</h2><div class="setting-row"><span>배출 요일 알림</span><button type="button" data-action="notify" id="notifyToggle">알림 미설정</button></div><p class="muted">실제 푸시 알림은 연결되지 않은 시연 설정입니다.</p></section>
+    <section class="view-card pbox" aria-labelledby="sourcesTitle"><span class="mini-label">데이터 출처 및 기준</span><h2 id="sourcesTitle">안내 정보는 어디서 오나요?</h2><div id="dataSources"></div></section>
     <section class="view-card pbox" aria-labelledby="privacyTitle"><h2 id="privacyTitle">개인정보 안내</h2>
       <div class="setting-row"><span><b>사진 학습에 쓰기</b><small class="muted">AI 판별이 연결된 뒤, 동의한 사진만 정확도 개선에 사용할 수 있어요.</small></span><input type="checkbox" id="photoLearningConsent" aria-label="사진 학습에 쓰기"></div>
       <h3 class="privacy-subtitle">내 정보는 이렇게 다뤄요</h3>
@@ -837,9 +860,25 @@ const PHOTO_KEYS = "ABCDEFGHIJKLMNPQRSTUVW";
 const PHOTO_PAL = {o:OL}; PHOTO_COLORS.forEach((c, i) => PHOTO_PAL[PHOTO_KEYS[i]] = c);
 const PHOTO_RGB = PHOTO_COLORS.map(h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16)));
 const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const SPR_KEYS = "ABCDEFGHIJKLMNPQ";
+function encodePhoto(sp){
+  if(!sp || !sp.rows) return undefined;
+  const keys = Object.keys(sp.pal).filter(k => k !== "o");
+  return "v2;" + keys.map(k => k + sp.pal[k].slice(1)).join(",") + ";" + sp.rows.join("");
+}
 function decodePhoto(str){
-  if(typeof str !== "string" || str.length !== 256 || !/^[A-Wo.]+$/.test(str)) return null;
-  const rows = []; for(let i = 0; i < 16; i++) rows.push(str.slice(i * 16, i * 16 + 16)); return rows;
+  if(typeof str !== "string") return null;
+  if(str.startsWith("v2;")){
+    const [, palStr, body] = str.split(";");
+    if(!palStr || !body || body.length !== 1024 || !/^[A-Qo.]+$/.test(body)) return null;
+    const pal = {o:OL};
+    for(const part of palStr.split(",")){ if(/^[A-Q][0-9a-f]{6}$/i.test(part)) pal[part[0]] = "#" + part.slice(1); }
+    const rows = []; for(let i = 0; i < 32; i++) rows.push(body.slice(i * 32, i * 32 + 32));
+    return {rows, pal};
+  }
+  if(str.length !== 256 || !/^[A-Wo.]+$/.test(str)) return null;
+  const rows = []; for(let i = 0; i < 16; i++) rows.push(str.slice(i * 16, i * 16 + 16));
+  return {rows, pal:PHOTO_PAL};
 }
 
 /* 우리 골목 스프라이트 */
@@ -1101,7 +1140,7 @@ function findKB(text){
   return best;
 }
 function itemSVG(entry){
-  if(entry && entry.photoRows) return svg(entry.photoRows, PHOTO_PAL);
+  if(entry && entry.photoRows) return svg(entry.photoRows.rows || entry.photoRows, entry.photoRows.pal || PHOTO_PAL);
   if(entry && entry.spr) return svg(ITEM_SPR[entry.spr].rows, ITEM_SPR[entry.spr].pal);
   return binSVG(CATS[entry ? (entry.cat === "glass" ? "can" : entry.cat) : "general"]);
 }
@@ -1271,7 +1310,7 @@ function flyToPoint(html, ax, ay, ex, ey, D = 760, size = 44){
     ], {duration:D, easing:"ease-out", fill:"forwards"}).onfinish = () => { fly.remove(); resolve(); };
   });
 }
-async function sortItem(entry, fromEl, slotEl){
+async function sortItem(entry, fromEl, slotEl, opts = {}){
   if(busy || !entry) return;
   const gain = ["general","food","bulky"].includes(entry.cat) ? 5 : 10;
   const binCat = BIN_OF[entry.cat];
@@ -1280,7 +1319,7 @@ async function sortItem(entry, fromEl, slotEl){
   if(slotEl) slotEl.classList.add("used");
   if(!bin || reduceMotion){
     if(bin){ bin.classList.add("open","gulp","happy"); setTimeout(() => bin.classList.remove("open","gulp","happy"), 700); }
-    addXP(gain); openResult(entry, gain); return;
+    addXP(gain); if(!opts.noResult) openResult(entry, gain); return;
   }
   busy = true;
   try{
@@ -1302,7 +1341,7 @@ async function sortItem(entry, fromEl, slotEl){
     addXP(gain);
     await wait(380);
   }finally{
-    busy = false; openResult(entry, gain);
+    busy = false; if(!opts.noResult) openResult(entry, gain);
   }
 }
 
@@ -1339,6 +1378,18 @@ async function saveApiBase(){
   renderProfileSettings();
 }
 function setApiState(text, kind){ const el = $("#apiState"); if(!el) return; el.textContent = text; el.className = "api-state" + (kind ? " " + kind : ""); }
+function renderDataSources(){
+  const box = $("#dataSources"); if(!box) return;
+  const r = regionInfo();
+  const legend = [["#e6d6b8","아파트"],["#f2c6a0","주택"],["#bfe6ff","상업·업무"],["#ffd25e","학교"],["#c7a6f0","공공"],["#5ec46e","공원·녹지"]];
+  box.innerHTML = `<dl class="src-list">
+    <dt>배출 요일·시간·장소</dt><dd>${esc(regionBasis(r))}${r && r.phone ? `<br>문의 ${esc(r.dept)} ${esc(r.phone)}` : ""}</dd>
+    <dt>우리 동네 지도</dt><dd>지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a>(ODbL) · 시·군·구청 주변 반경 300m · 층수 정보가 없는 건물은 높이를 추정했어요.<div class="map-legend city-legend">${legend.map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div></dd>
+    <dt>대형폐기물 수수료</dt><dd>전국대형폐기물수거수수료정보표준데이터(공공데이터포털)</dd>
+    <dt>공휴일</dt><dd>한국천문연구원 특일 정보(공공데이터포털)</dd>
+    <dt>사진 품목 판별</dt><dd>Google Gemini API · 판별 결과는 참고용이에요</dd>
+  </dl><p class="basis">지역 자료가 실제와 다르면 구청 안내가 우선이에요.</p>`;
+}
 function renderProfileSettings(){
  const b=store.get("areum_building",null), toggle=$("#buildingRuleToggle"), summary=$("#buildingSummary"), consent=$("#photoLearningConsent");
  if(summary) summary.textContent=b?`${b.name} · ${normRegion(b.region)||DEFAULT_REGION} · ${b.place||"배출 장소 미입력"}${b.from&&b.to?` · ${b.from}~${b.to}`:""}`:`등록된 건물 정보가 없습니다. ${currentRegionLabel()} 기준으로 안내합니다.`;
@@ -1347,6 +1398,7 @@ function renderProfileSettings(){
  if(consent)consent.checked=store.get("areum_photo_learning_consent",false);
  const input=$("#apiBaseInput"); if(input && document.activeElement!==input) input.value=store.get("areum_api_base","")||"";
  if($("#apiState") && !$("#apiState").className.includes(" ")) setApiState(apiBase()?`저장된 주소 · ${apiBase()}`:"연결 안 됨");
+ renderDataSources();
  const pp=$("#privacyPhoto"); if(pp) pp.textContent=apiBase()?"사진 판별을 켜면 사진을 줄여서 서버를 거쳐 Google Gemini API로 보내 품목을 확인해요. 이 앱의 서버는 사진을 저장하지 않지만, Gemini 무료 등급에서는 보낸 내용이 구글 제품 개선에 쓰일 수 있어요.":"선택한 사진은 미리보기로만 사용하고, 현재 시제품은 사진을 서버로 보내거나 학습에 사용하지 않아요.";
 }
 function openBuildingRegistration(){
@@ -1415,7 +1467,7 @@ function openResult(e, gain){
     <div class="result-actions"><button class="chipbtn" type="button" data-close>닫기</button><button class="ok" type="button" data-action="confirm-disposal" data-disposal-item="${esc(e.item)}" data-disposal-cat="${esc(e.cat)}">배출했어요</button></div>`);
   typeInto($("#sayTxt"), line, 30);
   if(typeOf(e.cat) === "bulky") loadBulkyFees(reg, e.query || "");
-  store.set("areum_hist", [{item:e.item, cat:e.cat, t:Date.now(), photo:e.photoRows ? e.photoRows.join("") : undefined}, ...store.get("areum_hist", [])].slice(0, 30));
+  store.set("areum_hist", [{item:e.item, cat:e.cat, t:Date.now(), photo:e.photoRows ? encodePhoto(e.photoRows) : undefined}, ...store.get("areum_hist", [])].slice(0, 30));
   renderHistoryPreview();
 }
 $("#sheet").addEventListener("click", ev => {
@@ -1435,63 +1487,135 @@ function clearPhotoPreview(){
   photoRun++;
   if(activePhotoUrl){URL.revokeObjectURL(activePhotoUrl);activePhotoUrl=null;}
 }
-function nearestIdx(r, g, b){
-  let best = 0, bd = Infinity;
-  for(let i = 0; i < PHOTO_RGB.length; i++){
-    const [R,G,B] = PHOTO_RGB[i], d = 2*(r-R)**2 + 4*(g-G)**2 + 3*(b-B)**2;
-    if(d < bd){ bd = d; best = i; }
-  }
-  return best;
-}
+/* ---------- 사진 → 32×32 픽셀 아이템 ----------
+   1) 작게 줄여 배경(테두리와 이어진 비슷한 색)을 찾고 물체 영역만 정사각형으로 잘라 냄
+   2) 30×30으로 고르게 줄이고 채도·대비를 살짝 올림
+   3) 사진 자체 색에서 k-평균으로 최대 12색 팔레트를 뽑아 칠함 (디더링 없음)
+   4) 배경은 지우고 1칸짜리 진한 외곽선을 둘러 32×32 스프라이트로 */
+const SPR = 32;
 function cropOf(img){ const w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h); return {sx:(w - s) / 2, sy:(h - s) / 2, s}; }
-function sampleSquare(img, n){
-  const {sx, sy, s} = cropOf(img), m = Math.max(n, Math.min(Math.round(s), n * 4));
-  const mid = document.createElement("canvas"); mid.width = mid.height = m;
-  const mc = mid.getContext("2d"); mc.imageSmoothingQuality = "high"; mc.drawImage(img, sx, sy, s, s, 0, 0, m, m);
-  const c = document.createElement("canvas"); c.width = c.height = n;
-  const cx = c.getContext("2d", {willReadFrequently:true}); cx.imageSmoothingQuality = "high"; cx.drawImage(mid, 0, 0, m, m, 0, 0, n, n);
-  return cx.getImageData(0, 0, n, n).data;
-}
-/* 4×4 베이어 디더링 + 앱 팔레트로 양자화 */
-function quantize(data, n, amp = 26){
-  const out = new Array(n * n);
-  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
-    const i = (y * n + x) * 4, t = (BAYER[(y % 4) * 4 + x % 4] / 16 - .47) * amp;
-    out[y * n + x] = nearestIdx(data[i] + t, data[i + 1] + t, data[i + 2] + t);
+const wdist = (a, b) => { const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return 2 * dr * dr + 4 * dg * dg + 3 * db * db; };
+function sampleRect(img, sx, sy, sw, sh, w, h){
+  let src = img, x = sx, y = sy, ww = sw, hh = sh;
+  while(ww > w * 2.5 && hh > h * 2.5){   // 한 번에 크게 줄이면 뭉개져서 절반씩 줄임
+    const c = document.createElement("canvas"); c.width = Math.round(ww / 2); c.height = Math.round(hh / 2);
+    const cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(src, x, y, ww, hh, 0, 0, c.width, c.height);
+    src = c; x = 0; y = 0; ww = c.width; hh = c.height;
   }
-  return out;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const cx = c.getContext("2d", {willReadFrequently:true}); cx.imageSmoothingQuality = "high";
+  cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(src, x, y, ww, hh, 0, 0, w, h);
+  return cx.getImageData(0, 0, w, h).data;
 }
-function drawIdxGrid(ctx, idx, n, S){
-  const k = S / n;
-  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){ ctx.fillStyle = PHOTO_COLORS[idx[y * n + x]]; ctx.fillRect(x * k, y * k, k, k); }
-}
-/* 14×14로 줄이고 → 배경 지우고 → 팔레트 양자화 → 16×16 칸에 외곽선 */
-function makePhotoSprite(img){
-  const N = 14, data = sampleSquare(img, N);
-  const border = []; for(let i = 0; i < N; i++){ border.push(i, (N - 1) * N + i); if(i > 0 && i < N - 1) border.push(i * N, i * N + N - 1); }
+function bgMask(data, w, h){
+  const border = []; for(let x = 0; x < w; x++) border.push(x, (h - 1) * w + x); for(let y = 1; y < h - 1; y++) border.push(y * w, y * w + w - 1);
   const med = ch => { const v = border.map(i => data[i * 4 + ch]).sort((a, b) => a - b); return v[v.length >> 1]; };
-  const bg = [med(0), med(1), med(2)];
-  const near = i => data[i * 4 + 3] < 128 || Math.hypot(data[i*4] - bg[0], data[i*4+1] - bg[1], data[i*4+2] - bg[2]) < 52;
-  const isBg = new Array(N * N).fill(false);
-  const seeds = border.filter(near);
-  if(seeds.length / border.length >= .55){
-    const q = [...seeds]; q.forEach(i => isBg[i] = true);
-    while(q.length){
-      const i = q.pop(), x = i % N, y = (i / N) | 0;
-      for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-        const nx = x + dx, ny = y + dy; if(nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
-        const j = ny * N + nx; if(!isBg[j] && near(j)){ isBg[j] = true; q.push(j); }
-      }
+  const bg = [med(0), med(1), med(2)], col = i => [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const T = 30 * 30, STEP = 9 * 9, CAP = 72 * 72;   // 배경과 가까운 색 · 이웃과 거의 같은 색(그라데이션) · 그래도 배경에서 너무 먼 색은 제외
+  const nearBg = i => d2(col(i), bg) < T;
+  const isBg = new Uint8Array(w * h), seeds = border.filter(nearBg);
+  if(seeds.length / border.length < .5) return {isBg, ok:false};
+  const q = [...seeds]; seeds.forEach(i => isBg[i] = 1);
+  while(q.length){
+    const i = q.pop(), x = i % w, y = (i / w) | 0;
+    for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = x + dx, ny = y + dy; if(nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const j = ny * w + nx; if(isBg[j]) continue;
+      if(nearBg(j) || (d2(col(j), col(i)) < STEP && d2(col(j), bg) < CAP)){ isBg[j] = 1; q.push(j); }
     }
   }
-  if(isBg.filter(b => !b).length < N * N * .15) isBg.fill(false);
-  const idx = quantize(data, N, 20);
-  const g = Array.from({length:16}, () => Array(16).fill("."));
-  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++) if(!isBg[y * N + x]) g[y + 1][x + 1] = PHOTO_KEYS[idx[y * N + x]];
-  const filled = (x, y) => x >= 0 && y >= 0 && x < 16 && y < 16 && g[y][x] !== "." && g[y][x] !== "o";
-  for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++)
+  let fg = 0; for(let i = 0; i < w * h; i++) if(!isBg[i]) fg++;
+  return {isBg, ok:fg > w * h * .02 && fg < w * h * .97};
+}
+/* 물체가 있는 곳을 정사각형으로 (못 찾으면 가운데 80%) */
+/* region이 있으면 그 영역(AI가 찾은 물건 상자)을 감싸는 정사각형으로 자름 */
+function findCrop(img, region){
+  if(region){
+    const side = Math.max(region.w, region.h) * 1.1;
+    return {sx:region.x + region.w / 2 - side / 2, sy:region.y + region.h / 2 - side / 2, s:side, cut:true, region};
+  }
+  const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 120 / Math.max(W, H));
+  const w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
+  const m = bgMask(sampleRect(img, 0, 0, W, H, w, h), w, h);
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  if(m.ok) for(let y = 0; y < h; y++) for(let x = 0; x < w; x++) if(!m.isBg[y * w + x]){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const whole = () => { const s0 = Math.min(W, H) * .9; return {sx:(W - s0) / 2, sy:(H - s0) / 2, s:s0, cut:false}; };
+  // 물체를 못 찾았거나 물체가 사진을 거의 다 채우면 가운데를 그대로 씀
+  if(!m.ok || x1 <= x0 || (x1 - x0 + 1) > w * .9 || (y1 - y0 + 1) > h * .9) return whole();
+  const cx = (x0 + x1 + 1) / 2 / k, cy = (y0 + y1 + 1) / 2 / k;
+  const side = Math.min(Math.max(x1 - x0 + 1, y1 - y0 + 1) / k * 1.12, W, H);   // 사진 밖으로 나가지 않게
+  const clamp = (v, hi) => Math.max(0, Math.min(v, hi));
+  return {sx:clamp(cx - side / 2, W - side), sy:clamp(cy - side / 2, H - side), s:side, cut:true};
+}
+function boost([r, g, b]){
+  const m = (r + g + b) / 3, f = v => Math.max(0, Math.min(255, (m + (v - m) * 1.25 - 128) * 1.06 + 128));
+  return [f(r), f(g), f(b)];
+}
+function kmeans(px, k){
+  if(!px.length) return [];
+  const mean = px.reduce((a, p) => [a[0] + p[0], a[1] + p[1], a[2] + p[2]], [0, 0, 0]).map(v => v / px.length);
+  const cs = [mean];
+  while(cs.length < k){   // 지금 중심들과 가장 먼 색을 새 중심으로 (항상 같은 결과)
+    let best = null, bd = -1;
+    for(const p of px){ let d = Infinity; for(const c of cs) d = Math.min(d, wdist(p, c)); if(d > bd){ bd = d; best = p; } }
+    if(bd < 400) break; cs.push([...best]);
+  }
+  for(let it = 0; it < 10; it++){
+    const sum = cs.map(() => [0, 0, 0, 0]);
+    for(const p of px){ let bi = 0, bd = Infinity; cs.forEach((c, i) => { const d = wdist(p, c); if(d < bd){ bd = d; bi = i; } }); const s = sum[bi]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; }
+    sum.forEach((s, i) => { if(s[3]) cs[i] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+  }
+  return cs.map(c => c.map(Math.round));
+}
+const nearestOf = (pal, p) => { let bi = 0, bd = Infinity; pal.forEach((c, i) => { const d = wdist(p, c); if(d < bd){ bd = d; bi = i; } }); return bi; };
+const hexOf = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+function makePhotoSprite(img, region){
+  const crop = findCrop(img, region), N = SPR - 2;
+  const data = sampleRect(img, crop.sx, crop.sy, crop.s, crop.s, N, N);
+  const m = crop.cut ? bgMask(data, N, N) : {isBg:new Uint8Array(N * N), ok:true};
+  const isBg = m.ok ? m.isBg : new Uint8Array(N * N);
+  if(crop.region){   // 상자 밖은 옆 물건이니 지움
+    const g0 = crop.region;
+    for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+      const ix = crop.sx + (x + .5) / N * crop.s, iy = crop.sy + (y + .5) / N * crop.s;
+      if(ix < g0.x || ix > g0.x + g0.w || iy < g0.y || iy > g0.y + g0.h) isBg[y * N + x] = 1;
+    }
+  }
+  // 외톨이 점 지우기
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+    const i = y * N + x; if(isBg[i]) continue;
+    let nb = 0; for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = x + dx, ny = y + dy; if(nx >= 0 && ny >= 0 && nx < N && ny < N && !isBg[ny * N + nx]) nb++; }
+    if(nb === 0) isBg[i] = 1;
+  }
+  const sharp = new Float32Array(N * N * 3);
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++) for(let ch = 0; ch < 3; ch++){
+    const at = (xx, yy) => data[(Math.max(0, Math.min(N - 1, yy)) * N + Math.max(0, Math.min(N - 1, xx))) * 4 + ch];
+    const v = at(x, y), avg = (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1)) / 4;
+    sharp[(y * N + x) * 3 + ch] = Math.max(0, Math.min(255, v + (v - avg) * .55));
+  }
+  const col = i => boost([sharp[i * 3], sharp[i * 3 + 1], sharp[i * 3 + 2]]);
+  const fg = []; for(let i = 0; i < N * N; i++) if(!isBg[i]) fg.push(col(i));
+  const palArr = kmeans(fg, 12);
+  const g = Array.from({length:SPR}, () => Array(SPR).fill("."));
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const i = y * N + x; if(!isBg[i]) g[y + 1][x + 1] = SPR_KEYS[nearestOf(palArr, col(i))]; }
+  const filled = (x, y) => x >= 0 && y >= 0 && x < SPR && y < SPR && g[y][x] !== "." && g[y][x] !== "o";
+  for(let y = 0; y < SPR; y++) for(let x = 0; x < SPR; x++)
     if(g[y][x] === "." && (filled(x + 1, y) || filled(x - 1, y) || filled(x, y + 1) || filled(x, y - 1))) g[y][x] = "o";
-  return g.map(r => r.join(""));
+  const pal = {o:OL}; palArr.forEach((c, i) => pal[SPR_KEYS[i]] = hexOf(c));
+  return {rows:g.map(r => r.join("")), pal, crop, palArr};
+}
+/* 연출용 중간 단계: 같은 영역을 n×n으로 줄여 같은 팔레트로 칠함 */
+function drawStage(ctx, img, sp, n, S){
+  const data = sampleRect(img, sp.crop.sx, sp.crop.sy, sp.crop.s, sp.crop.s, n, n), k = S / n;
+  for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+    const i = (y * n + x) * 4; ctx.fillStyle = hexOf(sp.palArr[nearestOf(sp.palArr, boost([data[i], data[i + 1], data[i + 2]]))] || [255, 255, 255]);
+    ctx.fillRect(x * k, y * k, Math.ceil(k), Math.ceil(k));
+  }
+}
+function drawSprite(ctx, sp, S){
+  const k = S / sp.rows.length;
+  sp.rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = sp.pal[ch]; if(ch === "." || !c) return; ctx.fillStyle = c; ctx.fillRect(x * k, y * k, Math.ceil(k), Math.ceil(k)); }));
 }
 const PHOTO_PICKS = ["커피 봉지","페트병","배달 용기","우유팩","택배상자","맥주캔","보냉상자","치킨뼈"];
 $("#file").addEventListener("change", ev=>{
@@ -1501,12 +1625,12 @@ $("#file").addEventListener("change", ev=>{
   activePhotoUrl=URL.createObjectURL(file); pendingPhotoRows=null;
   openSheet(`<h3 id="sheetTitle" style="font:700 16px var(--f-ui);margin-bottom:12px">사진을 픽셀 아이템으로 바꾸는 중…</h3>
     <div class="pixelize" id="pxBox"><canvas id="pxCanvas" width="192" height="192" aria-label="사진이 픽셀 아이템으로 바뀌는 과정"></canvas><div class="px-scan"></div><span class="px-badge" id="pxBadge" hidden>NEW ITEM!</span></div>
-    <div class="px-steps" id="pxSteps"><span class="on">원본</span>›<span>48</span>›<span>32</span>›<span>24</span>›<span>16px 아이템</span></div>
+    <div class="px-steps" id="pxSteps"><span class="on">원본</span>›<span>물체 찾기</span>›<span>64</span>›<span>48</span>›<span>32px 아이템</span></div>
     <p class="scan-txt" id="pxStatus" aria-live="polite">사진을 스캔하고 있어요…</p>
     <form class="ask photo-ask" id="photoName" hidden><input id="photoQ" placeholder="아이템 이름 (예: 페트병)" autocomplete="off" aria-label="사진 속 품목 이름"><button type="submit">분류하기</button></form>
     <div class="photo-chips" id="photoChips" hidden>${PHOTO_PICKS.map(n => `<button class="chipbtn" type="button" data-photo-pick="${esc(n)}">${esc(n)}</button>`).join("")}</div>
     <div id="aiBox"></div>
-    <div class="notice" style="margin-top:14px">${apiBase() ? "픽셀 변환은 이 기기 안에서 하고, 품목 판별을 위해 사진을 줄여서 서버를 거쳐 Google Gemini API로 보내요. 이 앱의 서버는 사진을 저장하지 않지만, Gemini 무료 등급에서는 보낸 내용이 구글 제품 개선에 쓰일 수 있어요. 판별이 틀리면 이름을 직접 알려 주세요." : "사진은 이 기기 안에서만 픽셀로 바뀌고 서버로 보내지 않아요. 자동 품목 인식은 서버를 연결하면 켜져요. 지금은 이름을 알려 주면 분류해 드려요."}</div>
+    <div class="notice" style="margin-top:14px">${apiBase() ? "픽셀 변환은 이 기기 안에서 하고, 품목 판별을 위해 사진을 줄여서 서버를 거쳐 Google Gemini API로 보내요. 이 앱의 서버는 사진을 저장하지 않지만, Gemini 무료 등급에서는 보낸 내용이 구글 제품 개선에 쓰일 수 있어요. 여러 쓰레기가 섞여 있어도 하나씩 나눠 알려 줘요. 판별이 틀리면 이름을 직접 알려 주세요." : "사진은 이 기기 안에서만 픽셀로 바뀌고 서버로 보내지 않아요. 자동 품목 인식은 서버를 연결하면 켜져요. 지금은 이름을 알려 주면 분류해 드려요."}</div>
     <button class="chipbtn" type="button" data-action="close-photo" style="margin-top:12px">사진 닫기</button>`);
   const run = photoRun, img = new Image();
   img.onload = () => { if(run === photoRun) runPixelize(img, run); };
@@ -1521,25 +1645,27 @@ async function runPixelize(img, run){
   const ctx = cv.getContext("2d"), S = cv.width;
   const alive = () => run === photoRun && !$("#sheet").hidden && $("#pxCanvas") === cv;
   const mark = n => $("#pxSteps")?.querySelectorAll("span").forEach((el, j) => el.classList.toggle("on", j === n));
-  const {sx, sy, s} = cropOf(img);
-  ctx.imageSmoothingEnabled = true; ctx.drawImage(img, sx, sy, s, s, 0, 0, S, S);
-  const rows = makePhotoSprite(img);
+  const full = cropOf(img);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(img, full.sx, full.sy, full.s, full.s, 0, 0, S, S);
+  const sp = makePhotoSprite(img);
   if(!reduceMotion){
-    await wait(900);
-    const steps = [48, 32, 24];
-    for(let i = 0; i < steps.length; i++){
+    await wait(800); if(!alive()) return;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S);   // 물체 영역으로 확대
+    ctx.drawImage(img, sp.crop.sx, sp.crop.sy, sp.crop.s, sp.crop.s, 0, 0, S, S);
+    mark(1); $("#pxStatus").textContent = "물체를 찾았어요";
+    await wait(450);
+    for(const [i, n] of [[2, 64], [3, 48]]){
       if(!alive()) return;
-      drawIdxGrid(ctx, quantize(sampleSquare(img, steps[i]), steps[i]), steps[i], S);
-      mark(i + 1); $("#pxStatus").textContent = "픽셀로 압축하는 중…";
-      await wait(300);
+      drawStage(ctx, img, sp, n, S);
+      mark(i); $("#pxStatus").textContent = "픽셀로 압축하는 중…";
+      await wait(320);
     }
   }
   if(!alive()) return;
   ctx.clearRect(0, 0, S, S);
-  const k = S / 16;
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if(ch === "." || !PHOTO_PAL[ch]) return; ctx.fillStyle = PHOTO_PAL[ch]; ctx.fillRect(x * k, y * k, k, k); }));
+  drawSprite(ctx, sp, S);
   mark(4);
-  pendingPhotoRows = rows;
+  pendingPhotoRows = {rows:sp.rows, pal:sp.pal};
   $("#pxBox").classList.add("done"); $("#pxBadge").hidden = false;
   $("#sheetTitle").textContent = "픽셀 아이템 획득!";
   $("#pxStatus").textContent = "이 아이템은 무엇인가요? 이름을 알려 주면 맞는 통으로 보내 줄게요.";
@@ -1559,7 +1685,9 @@ async function classifyPhoto(img, run){
     try{ res = await ask(); }
     catch(err){ if(err.name === "AbortError") throw err; res = await ask(); }   // 서버 위치가 바뀌는 동안 한 번씩 실패할 수 있어 한 번 더 시도
     if(run !== photoRun || !$("#aiBox")) return;
-    if(!res.item || !CATS[res.cat]) throw new Error("판별 결과가 비어 있어요");
+    const list = (Array.isArray(res.items) && res.items.length ? res.items : [res]).filter(x => x.item && CATS[x.cat]);
+    if(!list.length) throw new Error("판별 결과가 비어 있어요");
+    if(list.length > 1){ showMultiResult(img, list); return; }
     aiPending = res;
     const low = res.confidence < .6, pct = Math.round(res.confidence * 100);
     box.innerHTML = `<div class="ai-card${low ? " low" : ""}"><b>🤖 ${esc(res.item)} · ${esc(CATS[res.cat].name)}</b><small>AI 확신도 ${pct}%${low ? " · 확신이 낮아요. 아래를 확인해 주세요." : ""}</small>${res.ask?.length ? `<ul>${res.ask.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}<button class="ok" type="button" data-action="photo-ai-accept">${low ? "그래도 이대로 분류하기" : "이대로 분류하기"}</button></div>`;
@@ -1569,6 +1697,51 @@ async function classifyPhoto(img, run){
     box.innerHTML = `<div class="ai-card low"><b>AI 판별을 하지 못했어요</b><small>${esc(e.name === "AbortError" ? "응답이 늦어요" : e.message)} · 이름을 직접 알려 주세요.</small></div>`;
     $("#pxStatus").textContent = "이 아이템은 무엇인가요?";
   }
+}
+/* ---------- 한 사진에 여러 쓰레기 ---------- */
+let multiPending = null, multiDone = null;
+const BOX_COL = ["#ef5a4a","#2f86cc","#3cbc6c","#eaa91f","#9b6bd6","#1f9e9e"];
+function showMultiResult(img, list){
+  const W = img.naturalWidth, H = img.naturalHeight;
+  multiPending = list.map((x, i) => {
+    const b = x.box, region = b ? {x:b[1] / 1000 * W, y:b[0] / 1000 * H, w:(b[3] - b[1]) / 1000 * W, h:(b[2] - b[0]) / 1000 * H} : null;
+    const sp = makePhotoSprite(img, region && region.w > 4 && region.h > 4 ? region : null);
+    return {...x, n:i + 1, sprite:{rows:sp.rows, pal:sp.pal}, color:BOX_COL[i % BOX_COL.length]};
+  });
+  // 원본 사진 위에 물건마다 번호 상자
+  const cv = $("#pxCanvas"), ctx = cv?.getContext("2d");
+  if(ctx){
+    const S = cv.width, k = Math.min(S / W, S / H), dw = W * k, dh = H * k, ox = (S - dw) / 2, oy = (S - dh) / 2;
+    ctx.fillStyle = "#fffdf7"; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingEnabled = true; ctx.drawImage(img, ox, oy, dw, dh);
+    multiPending.forEach(m => {
+      if(!m.box) return;
+      const [y0, x0, y1, x1] = m.box.map(v => v / 1000), X = ox + x0 * dw, Y = oy + y0 * dh;
+      ctx.lineWidth = 3; ctx.strokeStyle = m.color; ctx.strokeRect(X, Y, (x1 - x0) * dw, (y1 - y0) * dh);
+      ctx.fillStyle = m.color; ctx.fillRect(X, Y, 16, 16); ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(m.n), X + 8, Y + 12);
+    });
+    $("#pxBadge").textContent = `${multiPending.length} ITEMS!`;
+  }
+  $("#sheetTitle").textContent = `${multiPending.length}개를 찾았어요!`;
+  $("#aiBox").innerHTML = `<div class="ai-card multi"><b>🤖 섞여 있는 쓰레기 ${multiPending.length}개 · 각각 나눠서 버려요</b><div class="multi-list">${multiPending.map(m => `<div class="multi-row"><span class="multi-n" style="background:${m.color}">${m.n}</span><span class="spr multi-spr">${svg(m.sprite.rows, m.sprite.pal)}</span><span class="multi-txt"><b>${esc(m.item)}</b><small>${esc(CATS[m.cat].name)}${m.confidence < .6 ? " · 확인 필요" : ""}</small></span><span class="spr multi-bin">${binSVG(CATS[BIN_OF[m.cat] || m.cat] || CATS.general)}</span></div>`).join("")}</div>${multiPending.some(m => m.ask?.length) ? `<ul>${multiPending.flatMap(m => (m.ask || []).map(q => `<li>${m.n}. ${esc(q)}</li>`)).join("")}</ul>` : ""}<button class="ok" type="button" data-action="photo-multi-accept">모두 분류하기</button></div>`;
+  $("#pxStatus").textContent = "틀린 게 있으면 결과에서 하나씩 고칠 수 있어요.";
+}
+async function sortMulti(){
+  const list = multiPending; if(!list) return;
+  multiPending = null;
+  clearPhotoPreview(); closeSheet();
+  multiDone = [];
+  for(const m of list){
+    const entry = {...aiEntry(m), photoRows:m.sprite};
+    await sortItem(entry, $("#camBtn"), null, {noResult:true});
+    multiDone.push(entry);
+    store.set("areum_hist", [{item:entry.item, cat:entry.cat, t:Date.now(), photo:encodePhoto(entry.photoRows)}, ...store.get("areum_hist", [])].slice(0, 30));
+    await wait(150);
+  }
+  renderHistoryPreview(); openMultiSummary();
+}
+function openMultiSummary(){
+  const list = multiDone || [];
+  openSheet(`<h3 id="sheetTitle" style="font:700 16px var(--f-ui)">분리 결과 · ${list.length}개</h3><p class="muted" style="margin:6px 0 12px">눌러서 품목별 버리는 법을 자세히 볼 수 있어요.</p><div class="guide-list">${list.map((e, i) => { const C = CATS[BIN_OF[e.cat] || e.cat] || CATS.general; return `<button class="history-row" type="button" data-multi="${i}"><span class="spr hist-spr">${itemSVG(e)}</span><span class="hist-txt"><b>${esc(e.item)}</b><small>${esc(C.name)} · ${esc(e.steps?.[0] || "")}</small></span><span class="spr multi-bin">${binSVG(C)}</span></button>`; }).join("")}</div><div class="result-actions"><button class="chipbtn" type="button" data-close>닫기</button><button class="ok" type="button" data-action="multi-dispose">모두 배출했어요</button></div>`);
 }
 $("#sheet").addEventListener("submit", ev => {
   if(ev.target.id !== "photoName") return; ev.preventDefault();
@@ -1584,6 +1757,7 @@ $("#sheet").addEventListener("click", ev => {
   $("#photoQ").value = pick.dataset.photoPick; $("#photoName").requestSubmit();
 });
 document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && $("#city3d")?.classList.contains("expanded")) $("#cityExpand")?.click();
   if(e.key === "Escape" && !$("#sheet").hidden){clearPhotoPreview();if($("#sheet").classList.contains("quiz-popup"))quizRound=null;if($("#sheet").classList.contains("falling-popup")&&arcade){arcade.active=false;cancelAnimationFrame(arcade.raf);arcade=null;}closeSheet();}
 });
 
@@ -1604,6 +1778,7 @@ $("#ask").addEventListener("submit", ev => {
 
 function setTab(name){
   townPreview = null;
+  if($("#city3d")?.classList.contains("expanded")) $("#cityExpand")?.click();
   const views = {scan:$("#scanView"), guide:$("#guideView"), neighborhood:$("#neighborhoodView"), profile:$("#profileView")};
   $("#startView").hidden = true;
   $("#miniGameView").hidden = true;
@@ -1669,7 +1844,7 @@ function setRegion(sido, sgg, zone = 0){
   $("#region").setAttribute("aria-label", `지역: ${region}`);
   $("#onboardRegion").textContent = region;
   $("#onboardStart").disabled = false;
-  renderSignal(); renderNeighborhood(); renderGuide();
+  renderSignal(); renderNeighborhood(); renderGuide(); renderDataSources();
 }
 function renderNeighborhood(){
   const region=currentRegionLabel(), reg=regionInfo();
@@ -1761,12 +1936,14 @@ function renderTown(){
   scene.innerHTML = townSVG(stage, animate ? from : stage, animate);
   const step = TOWN_STEPS[stage], next = TOWN_STEPS[stage + 1];
   scene.setAttribute("aria-label", `우리 골목 ${stage + 1}단계, ${step.name}`);
-  $("#townLv").textContent = `${stage + 1}단계 · ${step.name}`;
+  $("#townLv").textContent = `Lv.${stage + 1}`; $("#townName").textContent = step.name;
+  const now = new Date(), monthN = store.get("areum_disposal_logs", []).filter(x => { const d = new Date(x.t); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
+  $("#monthCount").textContent = monthN;
   $("#townEarth").innerHTML = svg(EARTH, stage < 2 ? EARTH_GREY : EARTH_PAL);
   $("#townLine").textContent = (animate && !preview ? "✨ 새로 생겼어요! " : "") + step.line;
-  if(preview){ $("#townFill").style.width = `calc(${stage / (TOWN_STEPS.length - 1) * 100}% - 4px)`; $("#townNext").textContent = `미리보기 · 실제 기록 ${count}건`; }
-  else if(next){ $("#townFill").style.width = `calc(${(count - step.at) / (next.at - step.at) * 100}% - 4px)`; $("#townNext").textContent = `‘${next.name}’까지 ${next.at - count}번`; }
-  else{ $("#townFill").style.width = "calc(100% - 4px)"; $("#townNext").textContent = `최고 단계 · 누적 ${count}번`; }
+  if(preview){ $("#townFill").style.width = `calc(${stage / (TOWN_STEPS.length - 1) * 100}% - 4px)`; $("#townNext").textContent = "미리보기"; $("#townGoal").textContent = `실제 누적 ${count}번`; }
+  else if(next){ $("#townFill").style.width = `calc(${(count - step.at) / (next.at - step.at) * 100}% - 4px)`; $("#townNext").textContent = `${count}/${next.at}`; $("#townGoal").textContent = `‘${next.name}’까지 ${next.at - count}번`; }
+  else{ $("#townFill").style.width = "calc(100% - 4px)"; $("#townNext").textContent = `${count}번`; $("#townGoal").textContent = "최고 단계 달성!"; }
   if(!preview && visible && real > seen) store.set("areum_town_seen", real);
   window.__city = {region:currentRegionLabel(), stage};
   window.CityMap?.show(window.__city.region, stage);
@@ -1777,8 +1954,8 @@ function openDisposalHistory(){
   openSheet(`<h3 id="sheetTitle" style="font:700 16px var(--f-ui)">배출 완료 기록</h3><p class="muted" style="margin:8px 0">직접 배출 완료를 선택한 기록이며, 이 브라우저에 저장됩니다.</p>${logs.length?`<div class="guide-list">${logs.map(x=>`<div class="history-row"><span><b>${esc(x.item)}</b><small>${new Date(x.t).toLocaleString("ko-KR")} · ${esc(CATS[x.cat]?.name||"분류")}</small></span></div>`).join("")}</div><button class="chipbtn" type="button" data-action="clear-disposal-history">완료 기록 삭제</button>`:'<div class="empty-state">아직 배출 완료로 기록한 품목이 없어요.</div>'}<button class="ok" data-close>닫기</button>`);
 }
 function histRow(h){
-  const rows = decodePhoto(h.photo);
-  return `<button class="history-row" type="button" data-item="${esc(h.item)}"${rows ? ` data-photo="${esc(h.photo)}"` : ""}><span class="spr hist-spr">${rows ? svg(rows, PHOTO_PAL) : itemSVG(findKB(h.item))}</span><span class="hist-txt"><b>${esc(h.item)}</b><small>${new Date(h.t).toLocaleString("ko-KR")} · ${esc(CATS[BIN_OF[h.cat] || h.cat]?.name || "품목 안내")}</small></span><span class="arrow">›</span></button>`;
+  const sp = decodePhoto(h.photo);
+  return `<button class="history-row" type="button" data-item="${esc(h.item)}"${sp ? ` data-photo="${esc(h.photo)}"` : ""}><span class="spr hist-spr">${sp ? svg(sp.rows, sp.pal) : itemSVG(findKB(h.item))}</span><span class="hist-txt"><b>${esc(h.item)}</b><small>${new Date(h.t).toLocaleString("ko-KR")} · ${esc(CATS[BIN_OF[h.cat] || h.cat]?.name || "품목 안내")}</small></span><span class="arrow">›</span></button>`;
 }
 function renderHistoryPreview(){
   const history = store.get("areum_hist", []);
@@ -1816,6 +1993,8 @@ $("#onboardStart").disabled = !store.get("areum_region", "");
 document.addEventListener("click", ev => {
   const category = ev.target.closest("[data-category]");
   if(category){ openCategoryGuide(category.dataset.category); return; }
+  const mrow = ev.target.closest("[data-multi]");
+  if(mrow && multiDone){ const e = multiDone[+mrow.dataset.multi]; if(e) openResult(e, 0); return; }
   const row = ev.target.closest("[data-item]");
   if(row){ const e = findKB(row.dataset.item), pr = decodePhoto(row.dataset.photo); if(e) openResult(pr ? {...e, photoRows:pr} : e, 0); else toast("품목 안내를 찾지 못했어요"); return; }
   const action = ev.target.closest("[data-action]")?.dataset.action;
@@ -1836,6 +2015,13 @@ document.addEventListener("click", ev => {
   if(action === "falling-start"){$("#arcadeOverlay").hidden=true;nextFallingItem();}
   if(action === "falling-restart") startFallingGame();
   if(action === "falling-exit"){if(arcade){arcade.active=false;cancelAnimationFrame(arcade.raf);arcade=null;}closeSheet();}
+  if(action === "city-expand"){
+    const box = $("#city3d"), on = !box.classList.contains("expanded");
+    box.classList.toggle("expanded", on); document.body.classList.toggle("map-open", on);
+    $("#cityExpand").textContent = on ? "✕" : "⤢"; $("#cityExpand").setAttribute("aria-label", on ? "지도 작게 보기" : "지도 크게 보기");
+  }
+  if(action === "city-zoom-in") window.CityMap?.zoom(1.3);
+  if(action === "city-zoom-out") window.CityMap?.zoom(1 / 1.3);
   if(action === "town-real"){ townPreview = null; const d = $("#townDemo"); if(d) d.value = 0; renderTown(); }
   if(action === "history") openHistory();
   if(action === "disposal-history") openDisposalHistory();
@@ -1850,6 +2036,14 @@ document.addEventListener("click", ev => {
   }
   if(action === "clear-disposal-history"){
     store.set("areum_disposal_logs",[]);renderNeighborhood();openDisposalHistory();
+  }
+  if(action === "photo-multi-accept") sortMulti();
+  if(action === "multi-dispose" && multiDone?.length){
+    const logs = store.get("areum_disposal_logs", []), before = townStageOf(logs.length);
+    multiDone.forEach(e => logs.unshift({item:e.item, cat:e.cat, t:Date.now()}));
+    store.set("areum_disposal_logs", logs.slice(0, 100));
+    const grew = townStageOf(Math.min(logs.length, 100)) > before;
+    closeSheet(); renderNeighborhood(); toast(grew ? "🌳 골목이 자랐어요! ‘우리 동네’에서 확인해 보세요" : `${multiDone.length}개 배출을 기록했어요`);
   }
   if(action === "photo-ai-accept" && aiPending && pendingPhotoRows){
     const entry = {...aiEntry(aiPending), photoRows:pendingPhotoRows};
@@ -2045,6 +2239,12 @@ const ROAD_W = {motorway:20, trunk:18, primary:14, secondary:12, tertiary:10, un
 const TREE_N = [0, 8, 18, 30, 44, 60, 90, 130];
 const LITTER_3D = [40, 28, 18, 10, 5, 2, 0, 0];
 const LITTER_COL = ["#ef5a4a","#c9d2de","#ffd25e","#e2d4f7","#ffffff","#5aa9ff"];
+/* 단계별 장식·크리터 개수 (0~7단계) */
+const DECOR_N = {flower:[0,0,24,48,72,96,120,150], lamp:[0,0,0,6,10,14,18,24], bench:[0,0,0,0,3,6,9,12], rainbow:[0,0,0,0,0,0,0,999]};
+const CRIT_N = {cat:[0,1,2,2,3,3,4,5], bird:[0,0,2,3,5,6,8,10], fly:[0,0,0,2,4,6,8,10]};
+const FLOWER_COL = ["#ff9fb0","#ffd25e","#ffffff","#c7a6f0","#ff7b7b","#ffb86b"];
+const CAT_COL = ["#f7a05a","#9aa6b8","#3b3b48","#fff6e3","#e0a868"];
+const FLY_COL = ["#ff9fb0","#ffd25e","#7cc8ff","#c7a6f0"];
 const OLC = "#2b2b3a";
 
 /* ---------- 데이터 ---------- */
@@ -2307,6 +2507,77 @@ function build(data, gu){
   S.litterMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), toon(0xffffff), litter.length);
   litter.forEach((l, i) => S.litterMesh.setColorAt(i, new THREE.Color(l[2])));
   S.litterMesh.count = 0; city.add(S.litterMesh); S.litterFrom = null;
+  /* ---------- 장식 (인스턴스, 단계가 오르면 쑥 솟아남) ---------- */
+  const freePoint = (inGreen) => {
+    for(let t = 0; t < 300; t++){
+      let x, z;
+      if(inGreen && greens.length){
+        const poly = greens[(rnd() * greens.length) | 0], xs = poly.map(p => p[0]), zs = poly.map(p => p[1]);
+        x = Math.min(...xs) + rnd() * (Math.max(...xs) - Math.min(...xs)); z = Math.min(...zs) + rnd() * (Math.max(...zs) - Math.min(...zs));
+        if(!inPoly(x, z, poly)) continue;
+      }else{ const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (R - 16); x = Math.cos(a) * r; z = Math.sin(a) * r; }
+      if(footprints.some(f => inPoly(x, z, f))) continue;
+      return [x, z];
+    }
+    return null;
+  };
+  const roadPoint = () => {
+    if(!roadSegs.length) return freePoint(false);
+    for(let t = 0; t < 40; t++){
+      const [ax, az, bx, bz, w] = roadSegs[(rnd() * roadSegs.length) | 0], u = rnd(), L = Math.hypot(bx - ax, bz - az) || 1, off = (w / 2 + 1.8) * (rnd() < .5 ? -1 : 1);
+      const x = ax + (bx - ax) * u - (bz - az) / L * off, z = az + (bz - az) * u + (bx - ax) / L * off;
+      if(x * x + z * z < (R - 10) ** 2 && !footprints.some(f => inPoly(x, z, f))) return [x, z];
+    }
+    return null;
+  };
+  S.inst = {};
+  const addInst = (name, geo, mat, max, make) => {
+    const items = [];
+    for(let i = 0; i < max; i++){ const it = make(i); if(it) items.push(it); }
+    const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length));
+    items.forEach((it, i) => { if(it.color) mesh.setColorAt(i, new THREE.Color(it.color)); });
+    mesh.count = 0; city.add(mesh);
+    S.inst[name] = {mesh, items, from:null, t0:0};
+  };
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  addInst("flower", box, toon(0xffffff), DECOR_N.flower.at(-1), i => { const p = freePoint(i % 3 !== 0); return p && {x:p[0], z:p[1], y0:0, sx:2.4, sy:2.4, sz:2.4, color:FLOWER_COL[i % FLOWER_COL.length]}; });
+  const lampSpots = Array.from({length:DECOR_N.lamp.at(-1)}, roadPoint);
+  addInst("lamp", box, toon(0x4a4a5c), lampSpots.length, i => { const p = lampSpots[i]; return p && {x:p[0], z:p[1], y0:0, sx:.7, sy:8, sz:.7}; });
+  addInst("lampHead", box, new THREE.MeshBasicMaterial({color:0xffe28a}), lampSpots.length, i => { const p = lampSpots[i]; return p && {x:p[0], z:p[1], y0:8, sx:2, sy:1.4, sz:2}; });
+  S.inst.lampHead.key = "lamp";
+  addInst("bench", box, toon(0xa5683a), DECOR_N.bench.at(-1), () => { const p = freePoint(true); return p && {x:p[0], z:p[1], y0:.8, sx:3.6, sy:.9, sz:1.4, ry:rnd() * Math.PI}; });
+  const rb = ["#b58ae6","#5aa9ff","#5ee58a","#ffd25e","#f7a05a","#ef5a4a"], rbItems = [];
+  rb.forEach((c, b) => { const r = 150 + b * 5; for(let a = 0; a <= 36; a++){ const th = Math.PI * (.1 + .8 * a / 36); rbItems.push({x:Math.cos(th) * r, z:-R * .35, y0:30 + Math.sin(th) * r * .45, sx:7, sy:4.6, sz:2, color:c}); } });   // 땅에서 떠 있는 띠 모양
+  addInst("rainbow", box, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.85}), rbItems.length, i => rbItems[i]);
+
+  /* ---------- 크리터 (단계가 오르면 하나씩 나타나 돌아다님) ---------- */
+  S.critters = [];
+  const part = (g, w, h, d, color, x, y, z) => { const m = new THREE.Mesh(box, toon(color)); m.scale.set(w, h, d); m.position.set(x, y, z); g.add(m); return m; };
+  for(let i = 0; i < CRIT_N.cat.at(-1); i++){
+    const g = new THREE.Group(), c = CAT_COL[i % CAT_COL.length];
+    part(g, 3.2, 1.6, 1.5, c, 0, 1.6, 0); part(g, 1.7, 1.6, 1.6, c, 2, 2.6, 0);
+    part(g, .4, .7, .4, c, 2.2, 3.7, .5); part(g, .4, .7, .4, c, 2.2, 3.7, -.5);
+    part(g, .5, .5, 2.4, c, -2, 2.6, 0).rotation.x = -.6;
+    for(const [lx, lz] of [[1.1, .5], [1.1, -.5], [-1.1, .5], [-1.1, -.5]]) part(g, .5, .9, .5, c, lx, .45, lz);
+    const seg = roadSegs.length ? (rnd() * roadSegs.length) | 0 : -1;
+    g.visible = false; city.add(g);
+    S.critters.push({type:"cat", i, g, seg, t:rnd(), dir:rnd() < .5 ? 1 : -1, speed:3 + rnd() * 3, side:rnd() < .5 ? -1 : 1, rest:0, ph:rnd() * 10});
+  }
+  for(let i = 0; i < CRIT_N.bird.at(-1); i++){
+    const g = new THREE.Group(), c = i % 3 === 0 ? "#6e6a80" : "#ffffff";
+    part(g, 2, 1.1, 1.1, c, 0, 0, 0); part(g, .8, .6, .6, "#ffb86b", 1.3, 0, 0);
+    const wl = new THREE.Group(), wr = new THREE.Group(); part(wl, 1.2, .2, 2.4, c, 0, 0, 1.2); part(wr, 1.2, .2, 2.4, c, 0, 0, -1.2); g.add(wl, wr);
+    g.visible = false; city.add(g);
+    S.critters.push({type:"bird", i, g, wl, wr, cx:(rnd() - .5) * R, cz:(rnd() - .5) * R, r:40 + rnd() * 90, a:rnd() * 6.3, w:(.25 + rnd() * .25) * (rnd() < .5 ? -1 : 1), h:45 + rnd() * 40, ph:rnd() * 10});
+  }
+  for(let i = 0; i < CRIT_N.fly.at(-1); i++){
+    const g = new THREE.Group(), c = FLY_COL[i % FLY_COL.length], home = (S.spots[i * 7 % Math.max(1, S.spots.length)] || [0, 0]);
+    const wl = new THREE.Group(), wr = new THREE.Group(); part(wl, 1.1, .15, 1.3, c, 0, 0, .7); part(wr, 1.1, .15, 1.3, c, 0, 0, -.7); g.add(wl, wr);
+    part(g, .9, .3, .3, "#2b2b3a", 0, 0, 0);
+    g.visible = false; city.add(g);
+    S.critters.push({type:"fly", i, g, wl, wr, hx:home[0], hz:home[1], ph:rnd() * 10});
+  }
+  S.roadSegs = roadSegs;
   S.city = city; S.bld = bld; S.treeShown = 0; S.rise = performance.now();
   bld.scale.y = .01; S.scene.add(city);
   return geos.length;
@@ -2351,7 +2622,63 @@ function placeLitter(now){
   if(S.litterMesh.instanceColor) S.litterMesh.instanceColor.needsUpdate = true;
   if(!busy) S.litterFrom = null;
 }
+const QI = new THREE.Quaternion(), YAX = new THREE.Vector3(0, 1, 0);
+function placeInst(now){
+  if(!S.inst) return;
+  for(const [name, o] of Object.entries(S.inst)){
+    const key = o.key || name, target = Math.min(DECOR_N[key][S.stage] || 0, o.items.length), from = o.from ?? target;
+    let busy = false;
+    for(let i = 0; i < target; i++){
+      const it = o.items[i];
+      let k = 1;
+      if(i >= from){ const t = (now - o.t0 - (i - from) * (name === "rainbow" ? 12 : 45)) / 450; k = t <= 0 ? 0 : t >= 1 ? 1 : Math.ceil(t * 4) / 4 * (t < .7 ? 1.25 : 1); busy ||= t < 1; }
+      QI.setFromAxisAngle(YAX, it.ry || 0);
+      M.compose(V.set(it.x, it.y0 + it.sy * k / 2, -it.z), QI, SC.set(it.sx * k || .001, it.sy * k || .001, it.sz * k || .001));
+      o.mesh.setMatrixAt(i, M);
+    }
+    o.mesh.count = target; o.mesh.instanceMatrix.needsUpdate = true;
+    if(o.mesh.instanceColor) o.mesh.instanceColor.needsUpdate = true;
+    if(!busy) o.from = null;
+  }
+}
+function moveCritters(now, dt){
+  if(!S.critters) return;
+  const T = now / 1000;
+  for(const c of S.critters){
+    const show = c.i < (CRIT_N[c.type][S.stage] || 0);
+    if(show && !c.g.visible){ c.g.visible = true; c.born = now; }
+    if(!show){ c.g.visible = false; continue; }
+    const pop = Math.min(1, (now - c.born) / 400), k = pop < 1 ? Math.ceil(pop * 4) / 4 * 1.2 : 1;
+    if(c.type === "cat"){
+      const seg = S.roadSegs[c.seg];
+      if(!seg){ c.g.visible = false; continue; }
+      const [ax, az, bx, bz, w] = seg, L = Math.hypot(bx - ax, bz - az) || 1;
+      if(c.rest > 0) c.rest -= dt;
+      else{
+        c.t += c.dir * c.speed * dt / L;
+        if(c.t > 1 || c.t < 0){ c.dir *= -1; c.t = Math.max(0, Math.min(1, c.t)); if(Math.random() < .5) c.rest = 1 + Math.random() * 2.5; }
+      }
+      const off = (w / 2 + 1.2) * c.side, x = ax + (bx - ax) * c.t - (bz - az) / L * off, z = az + (bz - az) * c.t + (bx - ax) / L * off;
+      c.g.position.set(x, c.rest > 0 ? 0 : Math.abs(Math.sin(T * 9 + c.ph)) * .5, -z);
+      c.g.rotation.y = Math.atan2((bz - az) * c.dir, (bx - ax) * c.dir);
+    }else if(c.type === "bird"){
+      c.a += c.w * dt;
+      c.g.position.set(c.cx + Math.cos(c.a) * c.r, c.h + Math.sin(T * .8 + c.ph) * 3, c.cz + Math.sin(c.a) * c.r);
+      c.g.rotation.y = -c.a - Math.sign(c.w) * Math.PI / 2;
+      const f = Math.sin(T * 10 + c.ph) * .7; c.wl.rotation.x = f; c.wr.rotation.x = -f;
+    }else{
+      c.g.position.set(c.hx + Math.sin(T * .7 + c.ph) * 7, 4 + Math.sin(T * 2.1 + c.ph) * 1.6, -c.hz + Math.cos(T * .9 + c.ph) * 7);
+      c.g.rotation.y = T * .7 + c.ph;
+      const f = Math.sin(T * 16 + c.ph) * .9; c.wl.rotation.x = f; c.wr.rotation.x = -f;
+    }
+    c.g.scale.setScalar(k * (c.type === "cat" ? 1.7 : c.type === "bird" ? 1.6 : 2.2));
+  }
+}
 function setStage(stage, instant){
+  if(S.inst) for(const [name, o] of Object.entries(S.inst)){
+    const key = o.key || name, prev = DECOR_N[key][S.stage] ?? 0;
+    if(!instant && (DECOR_N[key][stage] || 0) > prev){ o.from = Math.min(prev, o.items.length); o.t0 = performance.now() + 500; } else o.from = null;
+  }
   const prevL = LITTER_3D[S.stage] ?? LITTER_3D[0];
   if(!instant && LITTER_3D[stage] < prevL){ S.litterFrom = prevL; S.litterT0 = performance.now() + 300; } else S.litterFrom = null;
   const prev = TREE_N[S.stage] || 0;
@@ -2388,14 +2715,21 @@ function loop(){
   const now = performance.now();
   S.controls.update();
   if(S.bld && S.bld.scale.y < 1){ const t = Math.min(1, (now - S.rise) / 1000); S.bld.scale.y = Math.max(.01, Math.ceil(t * 8) / 8); }
-  placeTrees(now); placeLitter(now);
+  placeTrees(now); placeLitter(now); placeInst(now);
+  moveCritters(now, Math.min(.1, (now - (S.lastT || now)) / 1000)); S.lastT = now;
   S.renderer.render(S.scene, S.camera);
   N0.set(0, 0, 0).project(S.camera); N1.set(0, 0, -100).project(S.camera);
   const cmp = document.querySelector("#cityCompass i");
   if(cmp) cmp.style.transform = `rotate(${Math.atan2(N1.x - N0.x, (N1.y - N0.y) / (S.camera.right / S.camera.top))}rad)`;
 }
 function show(gu, stage){ S.want = {gu, stage}; if(init()) sync(); }
-window.CityMap = {show};
+function zoom(f){
+  if(!S.camera) return;
+  S.camera.zoom = Math.max(S.controls.minZoom, Math.min(S.controls.maxZoom, S.camera.zoom * f));
+  S.camera.updateProjectionMatrix(); S.controls.autoRotate = false;
+  document.getElementById("cityTip")?.classList.add("off");
+}
+window.CityMap = {show, zoom};
 if(window.__city) show(window.__city.region, window.__city.stage);
 </script>
 </body>
