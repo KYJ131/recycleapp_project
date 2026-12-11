@@ -92,6 +92,11 @@ async function askGemini(env, model, image, mediaType) {
   let r = await call({ responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 2048 });
   if (r.status === 400) r = await call({ responseMimeType: "application/json", maxOutputTokens: 2048 });
   if (r.status === 400) r = await call(null);   // 설정을 받지 않는 모델이면 기본 형식으로 한 번 더
+  // Gemini가 붐빌 때(503·429·500)는 잠깐 쉬었다가 최대 두 번 더 시도
+  for (let k = 0; k < 2 && [429, 500, 503].includes(r.status); k++) {
+    await new Promise(res => setTimeout(res, 700 * (k + 1)));
+    r = await call({ responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 2048 });
+  }
   if (!r.ok) {
     let detail = "";
     try { const e = await r.json(); detail = e?.error?.message || e?.error?.status || ""; } catch {}
