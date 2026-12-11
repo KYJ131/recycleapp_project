@@ -44,9 +44,10 @@ async function classify(req, env) {
 
 async function askGemini(env, model, image, mediaType) {
   const prompt =
-    "사진 속에서 버리려는 물건 하나를 골라 한국 분리배출 기준으로 판별해 줘. JSON 한 개만 답해.\n" +
-    '{"item":"짧은 한국어 품목명","cat":"' + CATS.join("|") + '","confidence":0~1,' +
-    '"ask":["분류가 바뀔 수 있으면 사용자에게 물을 확인 질문, 없으면 빈 배열"]}\n' +
+    "사진 속에서 버려야 할 물건을 모두 찾아 한국 분리배출 기준으로 각각 판별해 줘. 재질이 달라 따로 버려야 하는 물건은 각각 따로 적고, 최대 6개까지. JSON 한 개만 답해.\n" +
+    '{"items":[{"item":"짧은 한국어 품목명","cat":"' + CATS.join("|") + '","confidence":0~1,' +
+    '"ask":["분류가 바뀔 수 있으면 사용자에게 물을 확인 질문, 없으면 빈 배열"],"box_2d":[ymin,xmin,ymax,xmax]}]}\n' +
+    "box_2d는 그 물건을 감싸는 상자로, 사진 크기를 0~1000으로 맞춘 좌표야.\n" +
     "cat 뜻: vinyl 비닐류, pet 무색 투명 페트병, plastic 플라스틱류, paper 종이류, carton 종이팩, can 캔·유리병, " +
     "general 종량제(일반쓰레기), styro 스티로폼, food 음식물, special 전용수거함(건전지·형광등·의약품 등), bulky 대형폐기물.\n" +
     "오염 여부처럼 사진으로 확정할 수 없으면 confidence를 낮추고 ask에 질문을 넣어.";
@@ -61,7 +62,7 @@ async function askGemini(env, model, image, mediaType) {
       ...(config ? { generationConfig: config } : {}),
     }),
   });
-  let r = await call({ responseMimeType: "application/json", maxOutputTokens: 1024 });
+  let r = await call({ responseMimeType: "application/json", maxOutputTokens: 1600 });
   if (r.status === 400) r = await call(null);   // 설정을 받지 않는 모델이면 기본 형식으로 한 번 더
   if (!r.ok) {
     let detail = "";
@@ -73,13 +74,19 @@ async function askGemini(env, model, image, mediaType) {
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) throw httpError(502, "판별 결과를 읽지 못했어요");
   const o = JSON.parse(m[0]);
-  return {
-    item: String(o.item || "").slice(0, 30),
-    cat: CATS.includes(o.cat) ? o.cat : "general",
-    confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)),
-    ask: Array.isArray(o.ask) ? o.ask.slice(0, 3).map(q => String(q).slice(0, 80)) : [],
-    model,
-  };
+  const list = (Array.isArray(o.items) ? o.items : [o]).slice(0, 6).map(x => {
+    const b = Array.isArray(x.box_2d) && x.box_2d.length === 4 ? x.box_2d.map(v => Math.max(0, Math.min(1000, Number(v) || 0))) : null;
+    return {
+      item: String(x.item || "").slice(0, 30),
+      cat: CATS.includes(x.cat) ? x.cat : "general",
+      confidence: Math.max(0, Math.min(1, Number(x.confidence) || 0)),
+      ask: Array.isArray(x.ask) ? x.ask.slice(0, 3).map(q => String(q).slice(0, 80)) : [],
+      box: b && b[2] > b[0] && b[3] > b[1] ? b : null,   // [ymin, xmin, ymax, xmax], 0~1000
+    };
+  }).filter(x => x.item);
+  if (!list.length) throw httpError(502, "사진에서 물건을 찾지 못했어요");
+  // 예전 앱과도 맞도록 첫 물건은 맨 위에도 둠
+  return { ...list[0], items: list, model };
 }
 
 /* ---------- 대형폐기물 수수료 (전국대형폐기물수거수수료정보표준데이터) ---------- */
